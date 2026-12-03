@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mi Firma HD Cargo</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="commands.js"></script>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:16px;background:#F1F5F9;color:#0F172A;font-size:13px}
+    .head{background:#0A3458;color:#fff;padding:12px 14px;border-radius:8px;border-bottom:3px solid #D61F26;margin-bottom:14px}
+    .head h1{margin:0;font-size:15px}
+    .head p{margin:4px 0 0;font-size:11.5px;color:#CBD5E1}
+    label{display:block;font-weight:600;margin:10px 0 4px;font-size:12px;color:#334155}
+    input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px;background:#fff}
+    .btn{margin-top:14px;width:100%;padding:10px;border:0;border-radius:6px;background:#0A3458;color:#fff;font-weight:700;cursor:pointer;font-size:13px}
+    .btn:hover{background:#07243D}
+    #msg{margin-top:10px;font-size:12px;color:#15803D;font-weight:600;min-height:18px}
+    .preview{margin-top:12px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;padding:8px;overflow-x:auto}
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>Mi Firma · HD Cargo Logistics</h1>
+    <p id="tempInfo">Detectando temporada...</p>
+  </div>
+
+  <label for="nombre">Nombre completo</label>
+  <input id="nombre" placeholder="Tu nombre">
+
+  <label for="cargo">Puesto / Cargo</label>
+  <input id="cargo" placeholder="Ej. Jefe de TI">
+
+  <label for="telefono">Teléfono móvil</label>
+  <input id="telefono" placeholder="+52 (55) 0000 0000">
+
+  <label for="correo">Correo corporativo</label>
+  <input id="correo" placeholder="nombre@hdcargo.mx">
+
+  <button class="btn" id="btnGuardar">Guardar e insertar firma</button>
+  <div id="msg"></div>
+  <div class="preview" id="preview"></div>
+
+  <script>
+    Office.onReady(function () {
+      var api = window.HD_FIRMA;
+      var p = api.getStoredProfile();
+      document.getElementById('nombre').value = p.nombre;
+      document.getElementById('cargo').value = p.cargo;
+      document.getElementById('telefono').value = p.telefono;
+      document.getElementById('correo').value = p.correo;
+
+      function renderPreview() {
+        var cur = {
+          nombre: document.getElementById('nombre').value.trim(),
+          cargo: document.getElementById('cargo').value.trim(),
+          telefono: document.getElementById('telefono').value.trim(),
+          correo: document.getElementById('correo').value.trim()
+        };
+        api.fetchConfigAsync(function (emp, lista) {
+          var t = api.resolveTemporada(lista);
+          document.getElementById('tempInfo').textContent = 'Temporada activa: ' + (t.etiqueta || t.id);
+          document.getElementById('preview').innerHTML = api.buildSignatureHtml(cur, emp, t);
+        });
+      }
+
+      ['nombre', 'cargo', 'telefono', 'correo'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderPreview);
+      });
+      renderPreview();
+
+      document.getElementById('btnGuardar').addEventListener('click', function () {
+        var cur = {
+          nombre: document.getElementById('nombre').value.trim(),
+          cargo: document.getElementById('cargo').value.trim(),
+          telefono: document.getElementById('telefono').value.trim(),
+          correo: document.getElementById('correo').value.trim()
+        };
+        var msg = document.getElementById('msg');
+        msg.textContent = 'Guardando...';
+        try {
+          Office.context.roamingSettings.set('hdFirmaProfile', cur);
+          Office.context.roamingSettings.saveAsync(function () {
+            api.applySignature(cur, function () {
+              msg.textContent = 'Firma guardada e insertada. Se aplicara en cada nuevo correo y respuesta.';
+            });
+          });
+        } catch (e) {
+          api.applySignature(cur, function () {
+            msg.textContent = 'Firma insertada en este correo.';
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
