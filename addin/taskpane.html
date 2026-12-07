@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mi Firma HD Cargo</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <script src="https://alcdn.msauth.net/browser/3.27.0/js/msal-browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"></script>
   <script src="commands.js"></script>
   <style>
     body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:16px;background:#F1F5F9;color:#0F172A;font-size:13px}
@@ -69,6 +69,16 @@
         document.getElementById(id).addEventListener('input', renderPreview);
       });
       renderPreview();
+
+      if (!p.cargo || !p.telefono) {
+        api.tryFetchGraphProfile(p, function (synced) {
+          if (synced.cargo) document.getElementById('cargo').value = synced.cargo;
+          if (synced.telefono) document.getElementById('telefono').value = synced.telefono;
+          if (synced.nombre) document.getElementById('nombre').value = synced.nombre;
+          if (synced.correo) document.getElementById('correo').value = synced.correo;
+          renderPreview();
+        });
+      }
 
       document.getElementById('btnGuardar').addEventListener('click', function () {
         var cur = {
