@@ -215,7 +215,10 @@
     msal.createNestablePublicClientApplication({
       auth: { clientId: ENTRA_CLIENT_ID, authority: 'https://login.microsoftonline.com/' + ENTRA_TENANT_ID }
     }).then(function (pca) {
-      return pca.acquireTokenSilent({ scopes: ['User.Read'] });
+      var req = { scopes: ['User.Read'] };
+      var accts = pca.getAllAccounts && pca.getAllAccounts();
+      if (accts && accts.length) req.account = accts[0];
+      return pca.acquireTokenSilent(req);
     }).then(function (tokenResp) {
       return fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,jobTitle,mobilePhone,businessPhones,mail,userPrincipalName', {
         headers: { Authorization: 'Bearer ' + tokenResp.accessToken }
