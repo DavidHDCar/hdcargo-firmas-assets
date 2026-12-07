@@ -7,9 +7,10 @@
 
   var ASSETS_BASE = 'https://davidhdcar.github.io/hdcargo-firmas-assets';
   var TEMPORADAS_URL = ASSETS_BASE + '/temporadas.json';
-  // Opcional: pega aqui el Application (client) ID de Entra ID (SPA + User.Read) para leer Cargo y Movil automatico via NAA
-  var ENTRA_CLIENT_ID = '';
-  var ENTRA_TENANT_ID = 'common';
+  // Entra ID Nested App Authentication (NAA) - inquilino unico (User.Read)
+  var ENTRA_CLIENT_ID = 'c3d45e31-5c48-4952-ade6-bb0e97e85566';
+  var ENTRA_TENANT_ID = 'eee4ddfb-6f7f-4d3c-ab0a-bd27600109e1';
+  var PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
 
   var EMPRESA_DEFAULT = {
     nombre: 'HD Cargo Logistics',
@@ -57,11 +58,27 @@
     return lista[0];
   }
 
+  function safeHex(c, fallback) {
+    return /^#[0-9A-Fa-f]{6}$/.test(String(c || '')) ? String(c) : fallback;
+  }
+
+  function safeHttpUrl(u, fallback) {
+    var s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : fallback;
+  }
+
   function buildStrip(t) {
     var F = "'Segoe UI',Calibri,Arial,sans-serif";
     var tit = esc(t.titulo || '');
     var msg = esc(t.mensaje || '');
-    var luces = (t.luces && t.luces.length >= 4) ? t.luces : ['#0A3458', '#D61F26', '#EF4444', '#FCA5A5'];
+    var defLuces = ['#0A3458', '#D61F26', '#EF4444', '#FCA5A5'];
+    var rawLuces = (t.luces && t.luces.length >= 4) ? t.luces : defLuces;
+    var luces = [
+      safeHex(rawLuces[0], defLuces[0]),
+      safeHex(rawLuces[1], defLuces[1]),
+      safeHex(rawLuces[2], defLuces[2]),
+      safeHex(rawLuces[3], defLuces[3])
+    ];
 
     if (!t.titulo && !t.mensaje) {
       return '<tr><td><table cellpadding="0" cellspacing="0" width="100%"><tr>' +
@@ -129,12 +146,15 @@
       ? '<tr><td style="padding-right:7px">' + icT + '</td><td><a href="tel:' + tel + '" style="color:#F8FAFC;text-decoration:none;white-space:nowrap">' + tel + '</a></td></tr>'
       : '';
 
+    var darkBg = safeHex(t.darkBg, '#0A3458');
+    var webUrlSafe = safeHttpUrl(emp.webUrl, EMPRESA_DEFAULT.webUrl);
+
     return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;max-width:760px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid #0A3458">' +
-      '<tr><td bgcolor="' + esc(t.darkBg) + '" background="' + esc(bgPng) + '" style="background-color:' + esc(t.darkBg) + ';background-image:url(\'' + esc(bgPng) + '\');background-size:cover;background-position:center top;background-repeat:no-repeat;padding:14px 16px">' +
+      '<tr><td bgcolor="' + darkBg + '" background="' + esc(bgPng) + '" style="background-color:' + darkBg + ';background-image:url(\'' + esc(bgPng) + '\');background-size:cover;background-position:center top;background-repeat:no-repeat;padding:14px 16px">' +
         '<!--[if mso]><table cellpadding="0" cellspacing="0" width="100%"><tr><td width="132" valign="middle"><![endif]-->' +
         '<div style="display:inline-block;vertical-align:middle;width:130px;padding:4px 10px 8px 0">' +
           '<table cellpadding="0" cellspacing="0" width="100%"><tr>' +
-            '<td align="center" valign="middle"><img src="' + esc(emp.logoOscuroUrl) + '" alt="' + empNom + '" height="58" style="height:58px;width:auto;display:block;border:0;margin:0 auto"></td>' +
+            '<td align="center" valign="middle"><img src="' + esc(emp.logoOscuroUrl) + '" alt="' + empNom + '" height="58" style="height:58px;width:auto;display:block;border:0;margin:0 auto;color:#FFFFFF;font-size:11px;font-weight:700"></td>' +
             '<td width="10" valign="middle" style="padding-left:10px"><table cellpadding="0" cellspacing="0" height="78"><tr><td width="3" bgcolor="#D61F26">&nbsp;</td><td width="2">&nbsp;</td><td width="2" bgcolor="#EF4444">&nbsp;</td><td width="2">&nbsp;</td><td width="1" bgcolor="#FCA5A5">&nbsp;</td></tr></table></td>' +
           '</tr></table>' +
         '</div>' +
@@ -142,7 +162,7 @@
         '<div style="display:inline-block;vertical-align:middle;width:78%;min-width:250px;max-width:100%">' +
           '<table cellpadding="0" cellspacing="0" width="100%"><tr><td><div style="font-size:16px;font-weight:700;color:#FFFFFF;line-height:20px">' + nom + '</div></td><td align="right" valign="top" style="padding-left:6px"><span style="display:inline-block;' + badgeCss + ';font-size:8.5px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:3px;white-space:nowrap">' + esc(t.badge || '') + '</span></td></tr></table>' +
           '<div style="font-size:12px;color:#CBD5E1;margin-top:2px">' + cargoLine + '</div>' +
-          '<table cellpadding="0" cellspacing="0" width="100%" bgcolor="' + boxBg + '" style="margin-top:8px;background-color:' + boxBg + ';border:1px solid ' + boxBd + ';border-radius:6px"><tr><td style="padding:7px 10px"><table cellpadding="0" cellspacing="0" style="font-size:12px;line-height:19px;color:#F8FAFC">' + telRow + '<tr><td style="padding-right:7px">' + icM + '</td><td><a href="mailto:' + mail + '" style="color:#F8FAFC;text-decoration:none;word-break:break-all">' + mail + '</a></td></tr><tr><td style="padding-right:7px">' + icW + '</td><td><a href="' + esc(emp.webUrl) + '" style="color:#FDE68A;text-decoration:none;font-weight:600">' + esc(emp.web) + '</a></td></tr></table></td>' + wmTd + '</tr></table>' +
+          '<table cellpadding="0" cellspacing="0" width="100%" bgcolor="' + boxBg + '" style="margin-top:8px;background-color:' + boxBg + ';border:1px solid ' + boxBd + ';border-radius:6px"><tr><td style="padding:7px 10px"><table cellpadding="0" cellspacing="0" style="font-size:12px;line-height:19px;color:#F8FAFC">' + telRow + '<tr><td style="padding-right:7px">' + icM + '</td><td><a href="mailto:' + mail + '" style="color:#F8FAFC;text-decoration:none;word-break:break-all">' + mail + '</a></td></tr><tr><td style="padding-right:7px">' + icW + '</td><td><a href="' + esc(webUrlSafe) + '" style="color:#FDE68A;text-decoration:none;font-weight:600">' + esc(emp.web) + '</a></td></tr></table></td>' + wmTd + '</tr></table>' +
         '</div>' +
         '<!--[if mso]></td></tr></table><![endif]-->' +
       '</td></tr>' + buildStrip(t) + '</table>';
@@ -156,7 +176,8 @@
       nombre: saved.nombre || user.displayName || '',
       cargo: saved.cargo || '',
       telefono: saved.telefono || '',
-      correo: saved.correo || user.emailAddress || ''
+      correo: saved.correo || user.emailAddress || '',
+      syncedAt: saved.syncedAt || 0
     };
   }
 
@@ -207,7 +228,8 @@
           nombre: me.displayName || baseProfile.nombre,
           cargo: me.jobTitle || baseProfile.cargo,
           telefono: tel,
-          correo: me.mail || me.userPrincipalName || baseProfile.correo
+          correo: me.mail || me.userPrincipalName || baseProfile.correo,
+          syncedAt: Date.now()
         };
         try {
           if (Office.context && Office.context.roamingSettings) {
@@ -241,7 +263,8 @@
       var finish = function () {
         try { event.completed(); } catch (e) {}
       };
-      if (!base.cargo && !base.telefono && ENTRA_CLIENT_ID) {
+      var stale = !base.syncedAt || (Date.now() - base.syncedAt) > PROFILE_TTL_MS;
+      if (ENTRA_CLIENT_ID && ((!base.cargo && !base.telefono) || stale)) {
         tryFetchGraphProfile(base, function (prof) {
           applySignature(prof, finish);
         });
