@@ -70,15 +70,21 @@
       });
       renderPreview();
 
-      if (!p.cargo || !p.telefono) {
-        api.tryFetchGraphProfile(p, function (synced) {
+      api.tryFetchGraphProfile(p, function (synced, err) {
+        var msgEl = document.getElementById('msg');
+        if (err) {
+          msgEl.style.color = '#B91C1C';
+          msgEl.textContent = 'Entra ID: ' + err;
+        } else {
           if (synced.cargo) document.getElementById('cargo').value = synced.cargo;
           if (synced.telefono) document.getElementById('telefono').value = synced.telefono;
           if (synced.nombre) document.getElementById('nombre').value = synced.nombre;
           if (synced.correo) document.getElementById('correo').value = synced.correo;
+          msgEl.style.color = '#15803D';
+          msgEl.textContent = 'Sincronizado con Entra ID.';
           renderPreview();
-        });
-      }
+        }
+      });
 
       document.getElementById('btnGuardar').addEventListener('click', function () {
         var cur = {
