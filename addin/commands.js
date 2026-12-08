@@ -209,7 +209,7 @@
 
   function tryFetchGraphProfile(baseProfile, callback) {
     if (!ENTRA_CLIENT_ID || typeof msal === 'undefined' || !msal.createNestablePublicClientApplication) {
-      callback(baseProfile);
+      callback(baseProfile, 'msal_no_disponible');
       return;
     }
     msal.createNestablePublicClientApplication({
@@ -218,14 +218,17 @@
       var req = { scopes: ['User.Read'] };
       var accts = pca.getAllAccounts && pca.getAllAccounts();
       if (accts && accts.length) req.account = accts[0];
+      else if (baseProfile && baseProfile.correo) req.loginHint = baseProfile.correo;
       return pca.acquireTokenSilent(req);
     }).then(function (tokenResp) {
       return fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,jobTitle,mobilePhone,businessPhones,mail,userPrincipalName', {
         headers: { Authorization: 'Bearer ' + tokenResp.accessToken }
       });
-    }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (me) {
-        if (!me) { callback(baseProfile); return; }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('graph_http_' + r.status);
+      return r.json();
+    }).then(function (me) {
+        if (!me) { callback(baseProfile, 'graph_vacio'); return; }
         var tel = me.mobilePhone || (me.businessPhones && me.businessPhones[0]) || baseProfile.telefono || '';
         var merged = {
           nombre: me.displayName || baseProfile.nombre,
@@ -240,9 +243,11 @@
             Office.context.roamingSettings.saveAsync();
           }
         } catch (e) {}
-        callback(merged);
+        callback(merged, null);
       })
-      .catch(function () { callback(baseProfile); });
+      .catch(function (err) {
+        callback(baseProfile, (err && (err.errorCode || err.message)) || 'error_entra');
+      });
   }
 
   function applySignature(profile, doneCb) {
