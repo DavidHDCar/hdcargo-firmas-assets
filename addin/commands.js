@@ -150,7 +150,7 @@
     var webUrlSafe = safeHttpUrl(emp.webUrl, EMPRESA_DEFAULT.webUrl);
 
     return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;max-width:760px;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid #0A3458">' +
-      '<tr><td bgcolor="' + darkBg + '" background="' + esc(bgPng) + '" style="background-color:' + darkBg + ';background-image:url(\'' + esc(bgPng) + '\');background-size:cover;background-position:center top;background-repeat:no-repeat;padding:14px 16px">' +
+      '<tr><td bgcolor="' + darkBg + '" background="' + esc(bgPng) + '" style="background-color:' + darkBg + ';background-image:url(' + esc(bgPng) + ');background-size:cover;background-position:center top;background-repeat:no-repeat;padding:14px 16px">' +
         '<!--[if mso]><table cellpadding="0" cellspacing="0" width="100%"><tr><td width="132" valign="middle"><![endif]-->' +
         '<div style="display:inline-block;vertical-align:middle;width:130px;padding:4px 10px 8px 0">' +
           '<table cellpadding="0" cellspacing="0" width="100%"><tr>' +
