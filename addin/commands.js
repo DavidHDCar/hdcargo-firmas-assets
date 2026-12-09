@@ -114,6 +114,20 @@
     return '<tr><td bgcolor="#071E33" style="background-color:#071E33;border-top:2px solid #D97706;padding:7px 12px;text-align:center;font-family:' + F + ';font-size:11.5px;color:#F8FAFC"><strong style="color:#FDE68A;letter-spacing:1.2px">' + tit + '</strong> &middot; ' + msg + '</td></tr>';
   }
 
+  function isClassicOutlookWindows() {
+    try {
+      var mb = Office.context && Office.context.mailbox;
+      var host = (mb && mb.diagnostics && mb.diagnostics.hostName) || '';
+      var plat = (Office.context && Office.context.diagnostics && Office.context.diagnostics.platform)
+        || (Office.context && Office.context.platform)
+        || '';
+      var isPc = String(plat) === 'PC' || (Office.PlatformType && plat === Office.PlatformType.PC);
+      return host === 'Outlook' && isPc;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function buildSignatureHtml(profile, empresa, tema) {
     var F = "'Segoe UI',Calibri,Arial,sans-serif";
     var emp = empresa || EMPRESA_DEFAULT;
@@ -148,6 +162,30 @@
 
     var darkBg = safeHex(t.darkBg, '#0A3458');
     var webUrlSafe = safeHttpUrl(emp.webUrl, EMPRESA_DEFAULT.webUrl);
+
+    if (isClassicOutlookWindows()) {
+      var classicTopRow = (t.id && t.id !== 'ninguna')
+        ? '<tr><td bgcolor="' + darkBg + '" align="center" style="background-color:' + darkBg + ';padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png" alt="" width="100%" style="display:block;width:100%;height:auto;border:0"></td></tr>'
+        : '';
+      return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;margin:0 auto;border:1px solid #0A3458">' +
+        classicTopRow +
+        '<tr><td bgcolor="' + darkBg + '" style="background-color:' + darkBg + ';padding:' + (classicTopRow ? '6px 16px 14px 16px' : '14px 16px') + '">' +
+          '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;width:100%"><tr>' +
+            '<td width="132" valign="middle" style="width:132px;padding:4px 12px 4px 0">' +
+              '<table cellpadding="0" cellspacing="0" width="100%"><tr>' +
+                '<td align="center" valign="middle"><img src="' + esc(emp.logoOscuroUrl) + '" alt="' + empNom + '" height="58" style="height:58px;width:auto;display:block;border:0;margin:0 auto;color:#FFFFFF;font-size:11px;font-weight:700"></td>' +
+                '<td width="10" valign="middle" style="padding-left:10px"><table cellpadding="0" cellspacing="0" height="78"><tr><td width="3" bgcolor="#D61F26">&nbsp;</td><td width="2">&nbsp;</td><td width="2" bgcolor="#EF4444">&nbsp;</td><td width="2">&nbsp;</td><td width="1" bgcolor="#FCA5A5">&nbsp;</td></tr></table></td>' +
+              '</tr></table>' +
+            '</td>' +
+            '<td valign="middle" style="width:100%">' +
+              '<table cellpadding="0" cellspacing="0" width="100%" style="width:100%"><tr><td align="left" valign="middle"><div style="font-size:16px;font-weight:700;color:#FFFFFF;line-height:20px">' + nom + '</div></td><td align="right" valign="top" style="padding-left:8px;white-space:nowrap"><span style="display:inline-block;' + badgeCss + ';font-size:8.5px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:3px;white-space:nowrap">' + esc(t.badge || '') + '</span></td></tr></table>' +
+              '<div style="font-size:12px;color:#CBD5E1;margin-top:2px">' + cargoLine + '</div>' +
+              '<table cellpadding="0" cellspacing="0" width="100%" bgcolor="' + boxBg + '" style="width:100%;margin-top:8px;background-color:' + boxBg + ';border:1px solid ' + boxBd + '"><tr><td style="padding:7px 10px"><table cellpadding="0" cellspacing="0" style="font-size:12px;line-height:19px;color:#F8FAFC">' + telRow + '<tr><td style="padding-right:7px">' + icM + '</td><td><a href="mailto:' + mail + '" style="color:#F8FAFC;text-decoration:none;word-break:break-all">' + mail + '</a></td></tr><tr><td style="padding-right:7px">' + icW + '</td><td><a href="' + esc(webUrlSafe) + '" style="color:#FDE68A;text-decoration:none;font-weight:600">' + esc(emp.web) + '</a></td></tr></table></td>' + wmTd + '</tr></table>' +
+            '</td>' +
+          '</tr></table>' +
+        '</td></tr>' + buildStrip(t) + '</table>';
+    }
+
     var msoTopRow = (t.id && t.id !== 'ninguna')
       ? '<!--[if mso]><tr><td bgcolor="' + darkBg + '" style="padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png" alt="" width="100%" style="display:block;width:100%;height:auto;border:0"></td></tr><![endif]-->'
       : '';
