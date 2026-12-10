@@ -165,7 +165,7 @@
 
     if (isClassicOutlookWindows()) {
       var classicTopRow = (t.id && t.id !== 'ninguna')
-        ? '<tr><td bgcolor="' + darkBg + '" align="center" style="background-color:' + darkBg + ';padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png" alt="" height="34" style="display:block;width:100%;height:34px;border:0"></td></tr>'
+        ? '<tr><td bgcolor="' + darkBg + '" align="center" style="background-color:' + darkBg + ';padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png?v=2" alt="" height="48" style="display:block;width:100%;height:48px;border:0"></td></tr>'
         : '';
       return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid #0A3458">' +
         classicTopRow +
