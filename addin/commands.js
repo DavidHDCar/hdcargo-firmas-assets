@@ -116,13 +116,13 @@
 
   function isClassicOutlookWindows() {
     try {
+      if (typeof document === 'undefined') return true;
       var mb = Office.context && Office.context.mailbox;
       var host = (mb && mb.diagnostics && mb.diagnostics.hostName) || '';
       var plat = (Office.context && Office.context.diagnostics && Office.context.diagnostics.platform)
         || (Office.context && Office.context.platform)
         || '';
-      var isPc = String(plat) === 'PC' || (Office.PlatformType && plat === Office.PlatformType.PC);
-      return host === 'Outlook' && isPc;
+      return host === 'Outlook' && String(plat) !== 'Mac';
     } catch (e) {
       return false;
     }
@@ -165,11 +165,11 @@
 
     if (isClassicOutlookWindows()) {
       var classicTopRow = (t.id && t.id !== 'ninguna')
-        ? '<tr><td bgcolor="' + darkBg + '" align="center" style="background-color:' + darkBg + ';padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png" alt="" width="100%" style="display:block;width:100%;height:auto;border:0"></td></tr>'
+        ? '<tr><td bgcolor="' + darkBg + '" align="center" style="background-color:' + darkBg + ';padding:0;line-height:0;font-size:0"><img src="' + ASSETS_BASE + '/top-' + esc(t.id) + '.png" alt="" height="34" style="display:block;width:100%;height:34px;border:0"></td></tr>'
         : '';
-      return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;margin:0 auto;border:1px solid #0A3458">' +
+      return '<br><table cellpadding="0" cellspacing="0" width="100%" align="center" style="border-collapse:collapse;font-family:' + F + ';width:100%;margin:0 auto;border-radius:10px;overflow:hidden;border:1px solid #0A3458">' +
         classicTopRow +
-        '<tr><td bgcolor="' + darkBg + '" style="background-color:' + darkBg + ';padding:' + (classicTopRow ? '6px 16px 14px 16px' : '14px 16px') + '">' +
+        '<tr><td bgcolor="' + darkBg + '" style="background-color:' + darkBg + ';padding:' + (classicTopRow ? '4px 16px 14px 16px' : '14px 16px') + '">' +
           '<table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;width:100%"><tr>' +
             '<td width="132" valign="middle" style="width:132px;padding:4px 12px 4px 0">' +
               '<table cellpadding="0" cellspacing="0" width="100%"><tr>' +
@@ -180,7 +180,7 @@
             '<td valign="middle" style="width:100%">' +
               '<table cellpadding="0" cellspacing="0" width="100%" style="width:100%"><tr><td align="left" valign="middle"><div style="font-size:16px;font-weight:700;color:#FFFFFF;line-height:20px">' + nom + '</div></td><td align="right" valign="top" style="padding-left:8px;white-space:nowrap"><span style="display:inline-block;' + badgeCss + ';font-size:8.5px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:3px;white-space:nowrap">' + esc(t.badge || '') + '</span></td></tr></table>' +
               '<div style="font-size:12px;color:#CBD5E1;margin-top:2px">' + cargoLine + '</div>' +
-              '<table cellpadding="0" cellspacing="0" width="100%" bgcolor="' + boxBg + '" style="width:100%;margin-top:8px;background-color:' + boxBg + ';border:1px solid ' + boxBd + '"><tr><td style="padding:7px 10px"><table cellpadding="0" cellspacing="0" style="font-size:12px;line-height:19px;color:#F8FAFC">' + telRow + '<tr><td style="padding-right:7px">' + icM + '</td><td><a href="mailto:' + mail + '" style="color:#F8FAFC;text-decoration:none;word-break:break-all">' + mail + '</a></td></tr><tr><td style="padding-right:7px">' + icW + '</td><td><a href="' + esc(webUrlSafe) + '" style="color:#FDE68A;text-decoration:none;font-weight:600">' + esc(emp.web) + '</a></td></tr></table></td>' + wmTd + '</tr></table>' +
+              '<table cellpadding="0" cellspacing="0" width="100%" bgcolor="' + boxBg + '" style="width:100%;margin-top:8px;background-color:' + boxBg + ';border:1px solid ' + boxBd + ';border-radius:6px"><tr><td style="padding:7px 10px"><table cellpadding="0" cellspacing="0" style="font-size:12px;line-height:19px;color:#F8FAFC">' + telRow + '<tr><td style="padding-right:7px">' + icM + '</td><td><a href="mailto:' + mail + '" style="color:#F8FAFC;text-decoration:none;word-break:break-all">' + mail + '</a></td></tr><tr><td style="padding-right:7px">' + icW + '</td><td><a href="' + esc(webUrlSafe) + '" style="color:#FDE68A;text-decoration:none;font-weight:600">' + esc(emp.web) + '</a></td></tr></table></td>' + wmTd + '</tr></table>' +
             '</td>' +
           '</tr></table>' +
         '</td></tr>' + buildStrip(t) + '</table>';
